@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System.Linq;
-using static Invetario;
+ 
 
 public class Movimiento : MonoBehaviour
 {

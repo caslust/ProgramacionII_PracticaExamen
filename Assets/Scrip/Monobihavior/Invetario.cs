@@ -10,6 +10,9 @@ public class Invetario : MonoBehaviour
     [SerializeField] InvetarioSO objetos4;
 
     public bool tieneObjetos;
+
+    public int MaterialesRecolectadas;
+     
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Tab) && tieneObjetos)
@@ -31,6 +34,10 @@ public class Invetario : MonoBehaviour
 
         tieneObjetos = true;
         Debug.Log("Desbloqueaste las armas y el equipo predefinidos");
+    }
+    public void ColocarTrampa()
+    {
+
     }
 }
  
