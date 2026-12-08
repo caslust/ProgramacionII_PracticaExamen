@@ -156,16 +156,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 775a685aca344ef40a0ef0d6eb1ffc10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemigo
+  enemigo: {fileID: 11400000, guid: c27a6f0dea444ab41a3301870c1c8d5d, type: 2}
   Recurso: {fileID: 6517306240606226039, guid: c9e6b2849c8224d40bdbf2c9aadc702a, type: 3}
   porcentajeDeRecurso: 100
   vidaEnemigo: 100
   dano: 50
+  quienEsEnemigoNoche: 0
+  Player: {fileID: 0}
+  agente: {fileID: 2647193264308796056}
+  RangoDeMovimientoRndom: 5
   RadioDeDeteccion: 6.59
-  RadioDeAttaque: 1.95
   playerMask:
     serializedVersion: 2
     m_Bits: 256
-  agente: {fileID: 2647193264308796056}
+  RadioDeAttaque: 1
+  RadioDeEmbestida: 5
 --- !u!195 &2647193264308796056
 NavMeshAgent:
   m_ObjectHideFlags: 0

@@ -17,23 +17,19 @@ public class Movimiento : MonoBehaviour
     [SerializeField] float radioInteractuable;
 
     //ObjetoInvetario 
-    [SerializeField] Invetario inventario;
-    public bool mateEnemigo;
+    //[SerializeField] Invetario inventario;
+    //public bool mateEnemigo;
 
     private void Start()
     {
-        inventario = GetComponent<Invetario>();
+        //inventario = GetComponent<Invetario>();
     }
     void Update()
     {
         MovimientoWASDPlayer();
         VistaPlayer();
         GolpearObjeto();
-        if (mateEnemigo)
-        {
-            inventario.DesbloquearObjetos();
-            mateEnemigo = false;
-        }
+        
          
     }
 

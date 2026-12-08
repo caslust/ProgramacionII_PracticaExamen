@@ -3,47 +3,94 @@ using UnityEngine.AI;
 
 public class Enemigo : MonoBehaviour, IDanables
 {
-    [Header("Recurso ")]
+    [Header("Scriptable Object")]
+    [SerializeField] Enemigos enemigo;
+
+    [Header("Recurso")]
     public GameObject Recurso;
 
     [Range(0, 100)]
     public int porcentajeDeRecurso = 50;
+
     [Header("Dato De Enemigo")]
     public float vidaEnemigo;
     public float dano;
 
-    [Header("Deteccion y attacke")]
-    [SerializeField] private float RadioDeDeteccion;
-    [SerializeField] private float RadioDeAttaque;
-    [SerializeField] private LayerMask playerMask;
-    [SerializeField] private NavMeshAgent agente;
-
     [SerializeField] bool quienEsEnemigoNoche;
 
     private bool muerto;
-    Movimiento Player;
+    public Movimiento Player;
+
+    //-----Maquina De Estados------
+
+    public StateMachine stateMachine;
+    public IdleState idleState;
+    public ChaseState chaseState;
+    public AttackState attackState;
+
+    [Header("Variables Caminar")]
+    public NavMeshAgent agente;
+    public float RangoDeMovimientoRndom = 5;
+
+    [Header("Variables Seguimiento")]
+    public float RadioDeDeteccion;
+    public LayerMask playerMask;
+
+    [Header("Variables Ataque")]
+    public float RadioDeAttaque;
+
+    [Header("Variables Embestida")]
+    public float RadioDeEmbestida;
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+
+        idleState = new IdleState(this, stateMachine);
+        chaseState = new ChaseState(this, stateMachine);
+        attackState = new AttackState(this, stateMachine);
+
+        stateMachine.Inicializacion(idleState);
+    }
 
     void Start()
     {
-        Player = GameObject.Find("Player").GetComponent<Movimiento>();
+        Player = GameObject.Find("Player")
+            .GetComponent<Movimiento>();
+
+        // Cargar datos del ScriptableObject.
+        if (enemigo != null)
+        {
+            vidaEnemigo = enemigo.Vida;
+            dano = enemigo.daño;
+            agente.speed = enemigo.velocidad;
+        }
     }
+
     private void Update()
     {
-        if (Physics.CheckSphere(transform.position, RadioDeDeteccion, playerMask))
+        stateMachine.EstadoActual.FrameUpdate();
+
+        // Persecucion.
+        if (stateMachine.EstadoActual != chaseState &&
+            Physics.CheckSphere(transform.position,
+            RadioDeDeteccion, playerMask))
         {
-            agente.SetDestination(Player.transform.position);
+            stateMachine.CambioDeEstado(chaseState);
+        }
+        else if (stateMachine.EstadoActual == chaseState &&
+                 !Physics.CheckSphere(transform.position,
+                 RadioDeDeteccion, playerMask))
+        {
+            stateMachine.CambioDeEstado(idleState);
         }
 
-        // Ataque al jugador
-        if (Physics.CheckSphere(transform.position, RadioDeAttaque, playerMask))
+        // Ataque al jugador.
+        if (stateMachine.EstadoActual != attackState &&
+            Physics.CheckSphere(transform.position,
+            RadioDeAttaque, playerMask))
         {
-            Vector3 direction = Player.transform.position   - transform.position;
-            Ray attackRay = new Ray(transform.position, direction);
-
-            if (Physics.Raycast(attackRay, RadioDeAttaque, playerMask))
-            {
-                Debug.Log("Le pego al jugador");
-            }
+            stateMachine.CambioDeEstado(attackState);
         }
     }
 
@@ -52,6 +99,7 @@ public class Enemigo : MonoBehaviour, IDanables
         if (muerto) return;
 
         vidaEnemigo -= dano;
+
         Debug.Log($"tiene de vida {vidaEnemigo}");
 
         if (vidaEnemigo <= 0)
@@ -62,25 +110,44 @@ public class Enemigo : MonoBehaviour, IDanables
 
             if (numero < porcentajeDeRecurso && Recurso != null)
             {
-                Instantiate(  Recurso,  transform.position,  Quaternion.identity );
+                Instantiate(
+                    Recurso,
+                    transform.position,
+                    Quaternion.identity
+                );
             }
+
+            // Enemigo nocturno.
             if (quienEsEnemigoNoche)
             {
-                FindAnyObjectByType<SistemaDiaNoche>() .MurioEnemigoDeNoche();
+                FindAnyObjectByType<SistemaDiaNoche>()
+                    .MurioEnemigoDeNoche();
             }
-            Player.mateEnemigo = true;
+
+            // NUEVO: Enemigo diurno.
+            else
+            {
+                FindAnyObjectByType<Spawn>() .MurioEnemigoDeDia();
+            }
+
             Destroy(gameObject);
         }
     }
 
     private void OnDrawGizmosSelected()
     {
-        // Radio de detección
+        // Radio de deteccion.
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(transform.position, RadioDeDeteccion);
+        Gizmos.DrawWireSphere(
+            transform.position,
+            RadioDeDeteccion
+        );
 
-        // Radio de ataque
+        // Radio de ataque.
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, RadioDeAttaque);
+        Gizmos.DrawWireSphere(
+            transform.position,
+            RadioDeAttaque
+        );
     }
 }

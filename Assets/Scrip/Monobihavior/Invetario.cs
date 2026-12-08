@@ -1,43 +1,103 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Invetario : MonoBehaviour
 {
-
+    [Header("Recursos")]
     public int recursos;
-    [SerializeField] InvetarioSO objetos1;
-    [SerializeField] InvetarioSO objetos2;
-    [SerializeField] InvetarioSO objetos3;
-    [SerializeField] InvetarioSO objetos4;
 
-    public bool tieneObjetos;
+    [Header("Inventario")]
+    public List<InvetarioSO> objetosInventario = new List<InvetarioSO>();
+    public int capacidadMaxima = 4;
 
-    public int MaterialesRecolectadas;
-     
+    [Header("Equipamiento")]
+    public InvetarioSO punos;
+    public InvetarioSO armaEquipada;
+    public InvetarioSO armaduraEquipada;
+
+    public int indiceArmaEquipada = -1;
+    public int indiceArmaduraEquipada = -1;
+
+    [Header("UI")]
+    public GameObject panelInventario;
+    bool inventarioAbierto;
+
+    private void Start()
+    {
+        armaEquipada = punos;
+
+        indiceArmaEquipada = -1;
+        indiceArmaduraEquipada = -1;
+
+        inventarioAbierto = false;
+
+        if (panelInventario != null)
+        {
+            panelInventario.SetActive(false);
+        }
+    }
+
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab) && tieneObjetos)
+        if (Input.GetKeyDown(KeyCode.I))
         {
-            if (objetos1 == objetos2)
+            inventarioAbierto = !inventarioAbierto;
+
+            if (panelInventario != null)
             {
-                objetos1 = objetos3;
-            }
-            else if (objetos1 == objetos3)
-            {
-                objetos1 = objetos2;
+                panelInventario.SetActive(inventarioAbierto);
             }
         }
     }
 
-    public void DesbloquearObjetos()
+    public bool AgregarObjeto(InvetarioSO objeto)
     {
-        if (tieneObjetos) return;
+        if (objeto == null) return false;
 
-        tieneObjetos = true;
-        Debug.Log("Desbloqueaste las armas y el equipo predefinidos");
+        if (objetosInventario.Count >= capacidadMaxima)
+        {
+            Debug.Log("Inventario lleno");
+            return false;
+        }
+
+        objetosInventario.Add(objeto);
+
+        Debug.Log("Recogiste: " + objeto.nombreObjeto);
+
+        return true;
     }
-    public void ColocarTrampa()
-    {
 
+    public void EquiparObjeto(int indice)
+    {
+        if (indice < 0 || indice >= objetosInventario.Count)
+            return;
+
+        InvetarioSO objeto = objetosInventario[indice];
+
+        if (objeto.tipoEquipamiento == TipoEquipamiento.Arma)
+        {
+            armaEquipada = objeto;
+            indiceArmaEquipada = indice;
+
+            Debug.Log("Arma equipada: " + objeto.nombreObjeto);
+        }
+        else if (objeto.tipoEquipamiento == TipoEquipamiento.Armadura)
+        {
+            armaduraEquipada = objeto;
+            indiceArmaduraEquipada = indice;
+
+            Debug.Log("Armadura equipada: " + objeto.nombreObjeto);
+        }
+    }
+
+    public void EquiparPunos()
+    {
+        if (punos == null) return;
+
+        armaEquipada = punos;
+        indiceArmaEquipada = -1;
+
+        Debug.Log("Puños equipados");
     }
 }
- 

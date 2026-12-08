@@ -13,7 +13,7 @@ public class SistemaDiaNoche : MonoBehaviour
     public int enemigosVivosOleada;
 
     [Header("Datos de Hora De Juego")]
-    [SerializeField] int cadaCuentoSegundosSeCambiaDeHora;
+    [SerializeField] float cadaCuentoSegundosSeCambiaDeHora;
 
     void Start()
     {
@@ -35,9 +35,12 @@ public class SistemaDiaNoche : MonoBehaviour
         while (valorDia < valorNoche)
         {
             luz.colorTemperature = valorDia += 1000 * Time.deltaTime;
+
             Debug.Log(valorDia);
 
-            yield return new WaitForSeconds(cadaCuentoSegundosSeCambiaDeHora);
+            yield return new WaitForSeconds(
+                cadaCuentoSegundosSeCambiaDeHora
+            );
         }
 
         if (valorDia >= valorNoche)
@@ -47,17 +50,25 @@ public class SistemaDiaNoche : MonoBehaviour
 
         yield return null;
     }
+
     public void MurioEnemigoDeNoche()
     {
-        if (enemigosVivosOleada <= 0) return;
+        // NUEVO: Evitar valores negativos.
+        if (enemigosVivosOleada <= 0)
+        {
+            return;
+        }
 
         enemigosVivosOleada--;
+
+        Debug.Log("Enemigos nocturnos restantes: " + enemigosVivosOleada);
 
         if (enemigosVivosOleada == 0)
         {
             valorDia = 5000f;
             luz.colorTemperature = valorDia;
-            //StartCoroutine(HoraAmPm());
+
+            Debug.Log("Oleada nocturna completada");
         }
     }
 }
